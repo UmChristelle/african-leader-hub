@@ -30,11 +30,11 @@ export interface Program {
     "@type": string;
     name: string;
   };
-  audience: {
+  audience?: {
     "@type": string;
     audienceType: string;
   };
-  offers: {
+  offers?: {
     "@type": string;
     price: string;
     priceCurrency: string;
@@ -88,25 +88,34 @@ export function generateOrganizationSchema(): Organization {
   };
 }
 
-export function generateProgramSchema(programName: string, description: string): Program {
+function storedText(value: string | null | undefined) {
+  const text = value?.trim();
+  return text ? text : null;
+}
+
+export function generateProgramSchema(program: {
+  title: string;
+  description: string;
+  audience?: string | null;
+  price?: string | null;
+}): Program {
+  const audience = storedText(program.audience);
+  const price = storedText(program.price);
   return {
     "@context": "https://schema.org",
     "@type": "EducationalProgram",
-    name: programName,
-    description: description,
+    name: program.title,
+    description: program.description,
     provider: {
       "@type": "Organization",
       name: "African Leaders Hub"
     },
-    audience: {
-      "@type": "Audience",
-      audienceType: "Youth, Children, Women"
-    },
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD"
-    }
+    ...(audience
+      ? { audience: { "@type": "Audience" as const, audienceType: audience } }
+      : {}),
+    ...(price
+      ? { offers: { "@type": "Offer" as const, price, priceCurrency: "USD" } }
+      : {}),
   };
 }
 

@@ -12,7 +12,7 @@ function revalidateParticipant(slug: string) {
 }
 
 export async function GET(request: NextRequest, context: { params: Promise<{ participantId: string }> }) {
-  const auth = await requireAuth(request, { requireCSRF: false, requireAdmin: true });
+  const auth = await requireAuth(request, { requireCSRF: false, requireAdmin: false });
   if (!auth.success) return auth.response;
   const { participantId } = await context.params;
   const participant = await prisma.programParticipant.findUnique({
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
 }
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ participantId: string }> }) {
-  const auth = await requireAuth(request, { requireAdmin: true });
+  const auth = await requireAuth(request, { requireAdmin: false });
   if (!auth.success) return auth.response;
   const { participantId } = await context.params;
   const body = await request.json() as Record<string, unknown>;

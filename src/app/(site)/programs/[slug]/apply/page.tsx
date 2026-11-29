@@ -37,7 +37,7 @@ export default async function ProgramApplyPage({ params }: ApplyPageProps) {
 
   const accepting =
     isProgramAcceptingApplications(program) && program.applicationMethod === "BUILT_IN_FORM";
-  const banner = program.imageAsset?.url || program.bannerAsset?.url || "/background-pattern-1.jpg";
+  const banner = program.bannerAsset?.url || program.imageAsset?.url || "/background-pattern-1.jpg";
   const gallery = program.galleryImages
     .map((image) => image.asset)
     .filter((asset) => asset?.url)

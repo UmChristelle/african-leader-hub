@@ -43,7 +43,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireAuth(request);
+  const auth = await requireAuth(request, { requireAdmin: true });
   if (!auth.success) return auth.response;
   const { id } = await params;
   const asset = await prisma.asset.findUnique({ where: { id } });

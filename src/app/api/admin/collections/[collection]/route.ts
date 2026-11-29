@@ -123,9 +123,8 @@ if (typeof body.testimonialsHtmlJson !== "undefined") {
     body.bannerImageId = imageId;
   }
   if (collection === "programs") {
-    const imageId = body.imageAssetId || body.bannerAssetId || null;
-    body.imageAssetId = imageId;
-    body.bannerAssetId = imageId;
+    if (body.imageAssetId === "") body.imageAssetId = null;
+    if (body.bannerAssetId === "") body.bannerAssetId = null;
   }
   const keepJson = new Set(["contentJson", "detailsJson", "timelineJson", "applicationGuidelinesJson", "testimonialsJson", "descriptionJson"]);
   for (const key of Object.keys(body)) {
@@ -357,7 +356,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ collection: string }> }
 ) {
-  const auth = await requireAuth(request);
+  const auth = await requireAuth(request, { requireAdmin: true });
   if (!auth.success) return auth.response;
   const parsed = parseCollection((await params).collection);
   if (!parsed) return NextResponse.json({ error: "Unknown collection" }, { status: 404 });

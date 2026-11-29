@@ -33,7 +33,7 @@ function updateData(body: Record<string, unknown>) {
 }
 
 export async function GET(request: NextRequest, context: { params: Promise<{ participantId: string; section: string }> }) {
-  const auth = await requireAuth(request, { requireCSRF: false, requireAdmin: true });
+  const auth = await requireAuth(request, { requireCSRF: false });
   if (!auth.success) return auth.response;
   const { participantId, section: rawSection } = await context.params;
   if (!isSection(rawSection)) return NextResponse.json({ error: "Unknown participant record type" }, { status: 404 });
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
 }
 
 export async function POST(request: NextRequest, context: { params: Promise<{ participantId: string; section: string }> }) {
-  const auth = await requireAuth(request, { requireAdmin: true });
+  const auth = await requireAuth(request);
   if (!auth.success) return auth.response;
   const { participantId, section: rawSection } = await context.params;
   if (!isSection(rawSection)) return NextResponse.json({ error: "Unknown participant record type" }, { status: 404 });
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
 }
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ participantId: string; section: string }> }) {
-  const auth = await requireAuth(request, { requireAdmin: true });
+  const auth = await requireAuth(request);
   if (!auth.success) return auth.response;
   const { participantId, section: rawSection } = await context.params;
   if (!isSection(rawSection)) return NextResponse.json({ error: "Unknown participant record type" }, { status: 404 });

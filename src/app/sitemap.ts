@@ -1,5 +1,5 @@
 import { MetadataRoute } from "next";
-import { getPublishedLegalPages, getPublishedPrograms, getPublishedPosts } from "@/lib/content";
+import { getPublishedLegalPages, getPublishedPrograms, getPublishedPosts, getPublishedStoryPaths } from "@/lib/content";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://africanleadershub.org";
@@ -20,10 +20,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const [programs, posts, legalPages] = await Promise.all([
+    const [programs, posts, legalPages, stories] = await Promise.all([
       getPublishedPrograms(),
       getPublishedPosts(),
       getPublishedLegalPages(),
+      getPublishedStoryPaths(),
     ]);
 
     return [
@@ -34,6 +35,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "monthly" as const,
         priority: 0.7,
       })),
+      ...stories.flatMap((story) =>
+        story.slug
+          ? [{
+              url: `${baseUrl}/programs/${story.program.slug}/stories/${story.slug}`,
+              lastModified: story.updatedAt,
+              changeFrequency: "monthly" as const,
+              priority: 0.5,
+            }]
+          : []
+      ),
       ...posts.map((article) => ({
         url: `${baseUrl}/news/${article.slug}`,
         lastModified: article.updatedAt,

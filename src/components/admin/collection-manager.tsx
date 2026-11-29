@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { adminFetch } from "@/lib/admin-fetch";
+import { useIsAdmin } from "@/components/admin/admin-providers";
 import { toast } from "sonner";
 import { DataTable, sortableHeader, type DataTableCellProps, type DataTableColumn } from "@/components/admin/data-table";
 
@@ -25,6 +26,7 @@ export function CollectionManager({
 }) {
   const [items, setItems] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(true);
+  const canDelete = useIsAdmin();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -85,14 +87,16 @@ export function CollectionManager({
                 <Link href={`/admin/programs/${String(row.original.id)}/content`}>Manage content</Link>
               </Button>
             ) : null}
-            <Button size="sm" variant="ghost" onClick={() => void remove(String(row.original.id))}>
-              Delete
-            </Button>
+            {canDelete ? (
+              <Button size="sm" variant="ghost" onClick={() => void remove(String(row.original.id))}>
+                Delete
+              </Button>
+            ) : null}
           </div>
         ),
       },
     ],
-    [columns, createHref, remove]
+    [canDelete, columns, collection, createHref, remove]
   );
 
   const filterColumn = columns.find((column) =>

@@ -57,8 +57,8 @@ export default async function ProgramPreviewPage({ params }: PreviewPageProps) {
   const program = raw as unknown as ProgramWithAssets;
 
   const banner =
-    program.imageAsset?.url ||
     program.bannerAsset?.url ||
+    program.imageAsset?.url ||
     "/background-pattern-1.jpg";
 
   return (

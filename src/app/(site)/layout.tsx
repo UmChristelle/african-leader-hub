@@ -47,7 +47,7 @@ export default async function SiteLayout({
           title: program.title,
           category: program.category,
           description: program.description,
-          imageUrl: program.imageAsset?.url || program.bannerAsset?.url || "/background-pattern-3.jpg",
+          imageUrl: program.imageAsset?.url || "/background-pattern-3.jpg",
           featured: program.featured,
         }))}
         settings={{

@@ -65,8 +65,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
     .filter((item) => item.category === program.category && item.slug !== program.slug)
     .slice(0, 3);
 
-  const programSchema = generateProgramSchema(program.title, program.description);
-  const banner = program.imageAsset?.url || program.bannerAsset?.url || "/background-pattern-1.jpg";
+  const programSchema = generateProgramSchema(program);
+  const banner = program.bannerAsset?.url || program.imageAsset?.url || "/background-pattern-1.jpg";
   const accepting = isProgramAcceptingApplications(program);
   const applicationEmail =
     program.applicationEmail || settings?.emailPrimary || "africanleadershub@gmail.com";
@@ -91,6 +91,26 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
       caption: image.caption,
     }] : [])
     .slice(0, 5);
+  const showDescriptionBlock = Boolean(program.showDescription && program.descriptionHtml);
+  const showGalleryBlock = Boolean(program.showGallery && gallery.length > 0);
+  const showTimelineBlock = Boolean(program.showTimeline && (phases.length > 0 || program.timelineHtml));
+  const showJourneyBlock = Boolean(program.showJourney && journeyStages.length > 0);
+  const showStoriesBlock = Boolean(program.showTestimonials && (testimonials.length > 0 || program.testimonialsHtml));
+  const showPeopleBlock =
+    (program.showParticipants && participants.some((person) => person.status === "ONGOING")) ||
+    (program.showAlumni && participants.some((person) => person.status === "ALUMNI"));
+  const pageSections = [
+    { id: "hero", label: "Overview" },
+    ...(showDescriptionBlock ? [{ id: "description", label: "Description" }] : []),
+    ...(showApplicationCallout ? [{ id: "apply", label: "Apply" }] : []),
+    ...(showGalleryBlock ? [{ id: "gallery", label: "Gallery" }] : []),
+    ...(showTimelineBlock ? [{ id: "timeline", label: "Timeline" }] : []),
+    ...(partners.length > 0 ? [{ id: "partners", label: "Partners" }] : []),
+    ...(brochureUrl ? [{ id: "brochure", label: "Brochure" }] : []),
+    ...(showStoriesBlock ? [{ id: "stories", label: "Stories" }] : []),
+    ...(showPeopleBlock ? [{ id: "participants", label: "Participants" }] : []),
+    ...(showJourneyBlock ? [{ id: "journey", label: "Journey" }] : []),
+  ];
 
   return (
     <div className="min-h-screen">
@@ -100,7 +120,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
           __html: JSON.stringify(programSchema),
         }}
       />
-      <section className="relative text-white py-16 min-h-[calc(100vh-20rem)] md:min-h-[400px] h-[calc(100vh-10rem)] md:h-[450px]">
+      <section id="hero" className="relative scroll-mt-24 text-white py-16 min-h-[calc(100vh-20rem)] md:min-h-[400px] h-[calc(100vh-10rem)] md:h-[450px]">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: `url(${banner})` }}
@@ -120,22 +140,29 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             </Badge>
             <h1 className="text-4xl md:text-5xl font-bold mb-6 text-white">{program.title}</h1>
             <p className="text-xl text-white max-w-3xl">{program.description}</p>
+            {program.duration ? <p className="mt-4 text-base text-white/90">Duration: {program.duration}</p> : null}
           </div>
         </div>
       </section>
 
       <section className="py-8 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {showApplicationCallout ? <div className="mb-7"><AhezaApplicationCallout programTitle={program.title} accepting={accepting} scheduled={applicationScheduled} action={applyAction} opensAt={openDate} closesAt={closeDate} /></div> : null}
+          <SectionNav items={pageSections} />
           <div className="space-y-8">
-            {program.showDescription && program.descriptionHtml ? (
-              <div className="flex flex-col gap-4">
+            {showDescriptionBlock ? (
+              <div id="description" className="flex scroll-mt-24 flex-col gap-4">
                 <HtmlContent className="text-gray-700" html={program.descriptionHtml} />
               </div>
             ) : null}
 
-            {program.showGallery && gallery.length > 0 ? (
-              <div className="flex flex-col gap-4 rounded-3xl bg-[#faf8f5] p-4 sm:p-6">
+            {showApplicationCallout ? (
+              <div id="apply" className="scroll-mt-24">
+                <AhezaApplicationCallout programTitle={program.title} accepting={accepting} scheduled={applicationScheduled} action={applyAction} opensAt={openDate} closesAt={closeDate} />
+              </div>
+            ) : null}
+
+            {showGalleryBlock ? (
+              <div id="gallery" className="flex scroll-mt-24 flex-col gap-4 rounded-3xl bg-[#faf8f5] p-4 sm:p-6">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8B4513]">Photo gallery</p>
@@ -147,8 +174,20 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </div>
             ) : null}
 
+            {showTimelineBlock && phases.length > 0 ? (
+              <div id="timeline" className="scroll-mt-24">
+                <ProgramTimeline phases={phases} programTitle={program.title} />
+              </div>
+            ) : null}
+            {showTimelineBlock && !phases.length && program.timelineHtml ? (
+              <div id="timeline" className="flex scroll-mt-24 flex-col gap-4">
+                <h2 className="text-lg font-bold text-[#8B4513]">Program Timeline</h2>
+                <HtmlContent className="text-gray-700" html={program.timelineHtml} />
+              </div>
+            ) : null}
+
             {partners.length > 0 ? (
-              <div className="rounded-r-2xl border-l-4 border-[#8B4513] bg-[#faf4ec] p-5 sm:p-6">
+              <div id="partners" className="scroll-mt-24 rounded-r-2xl border-l-4 border-[#8B4513] bg-[#faf4ec] p-5 sm:p-6">
                 <h2 className="text-lg font-bold text-[#8B4513]">Partners</h2>
                 <ul className="mt-4 flex flex-col gap-3">
                   {partners.map((partner) => {
@@ -187,22 +226,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </div>
             ) : null}
 
-            {program.showJourney && journeyStages.length > 0 ? (
-              <div className="flex flex-col gap-4">
-                <ProgramJourneyStages stages={journeyStages} programTitle={program.title} />
-              </div>
-            ) : null}
-
-            {program.showTimeline && phases.length > 0 ? <ProgramTimeline phases={phases} programTitle={program.title} /> : null}
-            {program.showTimeline && !phases.length && program.timelineHtml ? (
-              <div className="flex flex-col gap-4">
-                <h2 className="text-lg font-bold text-[#8B4513]">Program Timeline</h2>
-                <HtmlContent className="text-gray-700" html={program.timelineHtml} />
-              </div>
-            ) : null}
-
             {brochureUrl ? (
-              <div className="flex flex-col gap-4">
+              <div id="brochure" className="flex scroll-mt-24 flex-col gap-4">
                 <h2 className="text-lg font-bold text-[#8B4513]">Download program brochure</h2>
                 <a
                   href={brochureUrl}
@@ -231,14 +256,27 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
               </div>
             ) : null}
 
-            {program.showTestimonials && testimonials.length ? <div id="testimonials"><ProgramTestimonials testimonials={testimonials} programTitle={program.title} programSlug={program.slug} /></div> : null}
+            {program.showTestimonials && testimonials.length ? (
+              <div id="stories" className="scroll-mt-24">
+                <ProgramTestimonials testimonials={testimonials} programTitle={program.title} programSlug={program.slug} />
+              </div>
+            ) : null}
             {program.showTestimonials && !testimonials.length && program.testimonialsHtml ? (
-              <div className="flex flex-col gap-4">
-                <h2 className="text-lg font-bold text-[#8B4513]">Participant Stories</h2>
+              <div id="stories" className="flex scroll-mt-24 flex-col gap-4">
+                <h2 className="text-lg font-bold text-[#8B4513]">Stories and testimonies</h2>
                 <HtmlContent className="text-gray-700" html={program.testimonialsHtml} />
               </div>
             ) : null}
-            {participants.length ? <ProgramPeopleSections participants={participants} programSlug={program.slug} showParticipants={program.showParticipants} showAlumni={program.showAlumni} /> : null}
+            {showPeopleBlock ? (
+              <div id="participants" className="scroll-mt-24">
+                <ProgramPeopleSections participants={participants} programSlug={program.slug} showParticipants={program.showParticipants} showAlumni={program.showAlumni} />
+              </div>
+            ) : null}
+            {showJourneyBlock ? (
+              <div id="journey" className="scroll-mt-24">
+                <ProgramJourneyStages stages={journeyStages} programTitle={program.title} />
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
@@ -289,6 +327,26 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
         </section>
       ) : null}
     </div>
+  );
+}
+
+function SectionNav({ items }: { items: { id: string; label: string }[] }) {
+  if (!items.length) return null;
+  return (
+    <nav aria-label="On this page" className="sticky top-0 z-30 -mx-4 mb-8 border-b border-stone-200 bg-white/95 px-4 backdrop-blur sm:mx-0 sm:px-0">
+      <ul className="flex gap-1 overflow-x-auto py-2">
+        {items.map((item) => (
+          <li key={item.id} className="shrink-0">
+            <a
+              href={`#${item.id}`}
+              className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium text-stone-700 hover:bg-[#f6efe8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B4513]"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 

@@ -115,7 +115,7 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const auth = await requireAuth(request);
+  const auth = await requireAuth(request, { requireAdmin: true });
   if (!auth.success) return auth.response;
 
   const id = new URL(request.url).searchParams.get("id");

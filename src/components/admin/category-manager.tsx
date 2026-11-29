@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { adminFetch } from "@/lib/admin-fetch";
+import { useIsAdmin } from "@/components/admin/admin-providers";
 import { toast } from "sonner";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 
@@ -34,6 +35,7 @@ export function CategoryManager({
   compact?: boolean;
   onChanged?: () => void;
 }) {
+  const canDelete = useIsAdmin();
   const [categories, setCategories] = useState<ContentCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
@@ -165,15 +167,17 @@ export function CategoryManager({
               >
                 <Pencil className="size-4" />
               </Button>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                aria-label={`Delete ${category.name}`}
-                onClick={() => void remove(category)}
-              >
-                <Trash2 className="size-4" />
-              </Button>
+              {canDelete ? (
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`Delete ${category.name}`}
+                  onClick={() => void remove(category)}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              ) : null}
             </div>
           </div>
         ))}

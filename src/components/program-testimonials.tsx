@@ -34,7 +34,7 @@ export function ProgramTestimonials({
         <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#8B4513]">Programme voices</p>
-            <h2 className="text-xl font-bold text-stone-900 sm:text-2xl">Stories and testimonials</h2>
+            <h2 className="text-xl font-bold text-stone-900 sm:text-2xl">Stories and testimonies</h2>
             <p className="mt-1.5 text-sm leading-5 text-stone-600">Hear from people whose work connects with {programTitle}.</p>
           </div>
           <Button asChild variant="outline" className="w-fit rounded-full border-[#8B4513]/30 text-[#71380f] hover:bg-white">

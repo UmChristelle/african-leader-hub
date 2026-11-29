@@ -18,7 +18,7 @@ export default async function AdminLayout({
 
   return (
     <SidebarProvider>
-      <AdminProviders>
+        <AdminProviders role={user.role}>
         <AdminSidebar role={user.role} name={displayName(user)} email={user.email} />
         <SidebarInset>
           <AdminHeader name={displayName(user)} role={user.role} />

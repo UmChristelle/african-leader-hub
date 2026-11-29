@@ -127,6 +127,16 @@ export const getPublishedProgramStories = cache(async (programSlug: string) => p
   orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
 }));
 
+export const getPublishedStoryPaths = cache(async () => prisma.programTestimonial.findMany({
+  where: {
+    published: true,
+    slug: { not: null },
+    program: { status: "PUBLISHED", showTestimonials: true },
+    OR: [{ participantId: null }, { participant: { is: { published: true } } }],
+  },
+  select: { slug: true, updatedAt: true, program: { select: { slug: true } } },
+}));
+
 export const getProgramStoryBySlug = cache(async (programSlug: string, storySlug: string) => prisma.programTestimonial.findFirst({
   where: {
     slug: storySlug,

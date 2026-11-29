@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useDropzone } from "react-dropzone";
 import { LayoutGrid, List, Loader2, Pencil, Search, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useIsAdmin } from "@/components/admin/admin-providers";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -45,6 +46,7 @@ function formatBytes(bytes?: number | null) {
 }
 
 export default function AdminAssetsPage() {
+  const canDelete = useIsAdmin();
   const [assets, setAssets] = useState<AssetRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -207,15 +209,17 @@ export default function AdminAssetsPage() {
               <Pencil className="mr-1 size-4" />
               Rename
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => void remove(row.original.id)}>
-              <Trash2 className="mr-1 size-4" />
-              Delete
-            </Button>
+            {canDelete ? (
+              <Button size="sm" variant="ghost" onClick={() => void remove(row.original.id)}>
+                <Trash2 className="mr-1 size-4" />
+                Delete
+              </Button>
+            ) : null}
           </div>
         ),
       },
     ],
-    [openRename, remove]
+    [canDelete, openRename, remove]
   );
 
   return (
@@ -341,16 +345,18 @@ export default function AdminAssetsPage() {
                   >
                     <Pencil className="size-4" />
                   </Button>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    className="size-8"
-                    onClick={() => void remove(asset.id)}
-                    aria-label="Delete asset"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
+                  {canDelete ? (
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      className="size-8"
+                      onClick={() => void remove(asset.id)}
+                      aria-label="Delete asset"
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  ) : null}
                 </div>
               </div>
             </div>

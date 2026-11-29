@@ -109,12 +109,10 @@ function FieldControl({
   field,
   values,
   setField,
-  collection,
 }: {
   field: FormField;
   values: Record<string, unknown>;
   setField: (name: string, value: unknown) => void;
-  collection?: string;
 }) {
   if (field.type === "textarea" || field.type === "list") {
     const raw =
@@ -225,8 +223,7 @@ function FieldControl({
     const relation = field.name.replace(/Id$/, "");
     const nested =
       (values[relation] as AssetRecord | undefined) ||
-      (field.name === "featuredImageId" ? (values.bannerImage as AssetRecord | undefined) : undefined) ||
-      (field.name === "imageAssetId" ? (values.bannerAsset as AssetRecord | undefined) : undefined);
+      (field.name === "featuredImageId" ? (values.bannerImage as AssetRecord | undefined) : undefined);
     return (
       <div className="space-y-2">
         <AssetField
@@ -239,10 +236,6 @@ function FieldControl({
           if (field.name === "featuredImageId") {
             setField("bannerImageId", asset?.id || null);
             setField("bannerImage", asset);
-          }
-          if (field.name === "imageAssetId" && collection === "programs") {
-            setField("bannerAssetId", asset?.id || null);
-            setField("bannerAsset", asset);
           }
         }}
         />
@@ -555,7 +548,7 @@ export function RecordForm({
       <div className="space-y-8">
         {mainPanels.map((panel) => {
           const controls = panel.fields.map((field) => (
-            <FieldControl key={field.name} field={field} values={values} setField={setField} collection={collection} />
+            <FieldControl key={field.name} field={field} values={values} setField={setField} />
           ));
           if (!panel.title) return <div key={panel.key} className="space-y-6">{controls}</div>;
           return (
@@ -591,7 +584,7 @@ export function RecordForm({
                   </CardHeader>
                   <CardContent className="space-y-4 px-4 py-4">
                     {visibleFields.map((field) => (
-                      <FieldControl key={field.name} field={field} values={values} setField={setField} collection={collection} />
+                      <FieldControl key={field.name} field={field} values={values} setField={setField} />
                     ))}
                   </CardContent>
                 </Card>

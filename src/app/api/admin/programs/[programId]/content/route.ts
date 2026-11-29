@@ -64,7 +64,7 @@ function clean(section: Section, input: Record<string, unknown>) {
 }
 
 export async function GET(request: NextRequest, context: { params: Promise<{ programId: string }> }) {
-  const auth = await requireAuth(request, { requireCSRF: false, requireAdmin: true });
+  const auth = await requireAuth(request, { requireCSRF: false });
   if (!auth.success) return auth.response;
   const { programId } = await context.params;
   const program = await prisma.program.findUnique({ where: { id: programId }, select: { id: true, slug: true, descriptionHtml: true, descriptionJson: true, showDescription: true, showJourney: true, showTimeline: true } });
@@ -83,7 +83,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pro
 }
 
 export async function POST(request: NextRequest, context: { params: Promise<{ programId: string }> }) {
-  const auth = await requireAuth(request, { requireAdmin: true });
+  const auth = await requireAuth(request);
   if (!auth.success) return auth.response;
   const { programId } = await context.params;
   const body = await request.json() as Record<string, unknown>;
@@ -130,7 +130,7 @@ participants: ["name"], gallery: ["assetId"], journey: ["title"], program: [],
 }
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ programId: string }> }) {
-  const auth = await requireAuth(request, { requireAdmin: true });
+  const auth = await requireAuth(request);
   if (!auth.success) return auth.response;
   const { programId } = await context.params;
   const body = await request.json() as Record<string, unknown>;

@@ -54,8 +54,8 @@ export function toProgramView(program: ProgramLike) {
     description: program.description,
     detailsHtml: program.descriptionHtml || "",
     timelineHtml: program.timelineHtml || "",
-    image: program.imageAsset?.url || program.bannerAsset?.url || "/background-pattern-3.jpg",
-    bannerImage: program.imageAsset?.url || program.bannerAsset?.url || "/hero-image.jpg",
+    image: program.imageAsset?.url || "/background-pattern-3.jpg",
+    bannerImage: program.bannerAsset?.url || program.imageAsset?.url || "/hero-image.jpg",
     seoTitle: program.seoTitle || undefined,
     seoDescription: program.seoDescription || undefined,
   };
