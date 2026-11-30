@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { adminFetch } from "@/lib/admin-fetch";
+import { cloudinaryCardUrl } from "@/lib/cloudinary-card";
 import { useIsAdmin } from "@/components/admin/admin-providers";
 import { AssetSelector, type AssetRecord } from "@/components/admin/asset-selector";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,39 @@ import { RichTextEditor, jsonFromHtml } from "@/components/editor/rich-text-edit
 import type { JSONContent } from "@tiptap/react";
 
 type Row = { id: string; phaseId?: string; published?: boolean; sortOrder?: number; title?: string; name?: string; description?: string; content?: string; role?: string; caption?: string; biography?: string; date?: string | null; asset?: AssetRecord | null; photoAsset?: AssetRecord | null; mediaAsset?: AssetRecord | null; imageAsset?: AssetRecord | null; milestones?: Row[]; testimonials?: Row[]; [key: string]: unknown };
+
+function participantPhotoId(row: Row): string | null {
+  if (row.photoAsset?.id) return row.photoAsset.id;
+  return typeof row.photoAssetId === "string" && row.photoAssetId ? row.photoAssetId : null;
+}
+
+function formatSharedNames(names: string[]): string {
+  if (names.length < 2) return names.join("");
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+
+function sharedPhotoNames(participants: Row[], assetId: string | null | undefined): string[] {
+  if (!assetId) return [];
+  const names = participants
+    .filter((person) => participantPhotoId(person) === assetId)
+    .map((person) => String(person.name || "Unnamed participant"));
+  return names.length >= 2 ? names : [];
+}
+
+function formSharedPhotoNames(participants: Row[], assetId: string, editingId: string | null, draftName: string): string[] {
+  if (!assetId) return [];
+  const holders = participants.filter((person) => participantPhotoId(person) === assetId);
+  const includesCurrent = Boolean(editingId && holders.some((person) => person.id === editingId));
+  const names = holders.map((person) => String(person.name || "Unnamed participant"));
+  if (!includesCurrent) names.unshift(draftName.trim() || "This participant");
+  return names.length >= 2 ? names : [];
+}
+
+function SharedPhotoWarning({ names }: { names: string[] }) {
+  if (names.length < 2) return null;
+  return <p className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">This photo is shared by {formatSharedNames(names)}.</p>;
+}
 type FormValues = Record<string, unknown>;
 const tabs = ["Overview", "Description", "Timeline", "Journey", "Testimonies", "Gallery", "Participants", "Alumni", "Applications", "Settings and SEO"] as const;
 const configs: Record<string, { key: string; fields: { name: string; label: string; type?: string }[] }> = {
@@ -177,7 +211,7 @@ export function ProgramContentManager({ programId, programSlug, programTitle, in
     {tab === "Timeline" ? <div className="space-y-4"><div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4"><div><h3 className="font-semibold">Show timeline on page</h3><p className="text-sm text-muted-foreground">When off, the timeline section is hidden even if phases exist.</p></div><Label className="flex items-center gap-2 whitespace-nowrap"><input type="checkbox" checked={showTimeline} onChange={(e) => { setShowTimeline(e.target.checked); void saveProgram({ showTimeline: e.target.checked }); }} /> Enabled</Label></div><div className="grid gap-6 lg:grid-cols-2"><Editor title="Add a timeline phase" fields={[{ name: "name", label: "Phase name" }, { name: "description", label: "Description", type: "textarea" }, { name: "startDate", label: "Start date", type: "date" }, { name: "endDate", label: "End date", type: "date" }]} values={values} setValues={setValues} participants={records.participants || []} featured={false} onSave={() => save("phases")} /><section className="space-y-3">{(records.phases || []).map((phase) => <article key={phase.id} className="rounded-xl border bg-white p-4"><div className="flex items-center justify-between gap-3"><div><h3 className="font-semibold">{String(phase.name || "")}</h3><p className="text-sm text-muted-foreground">{String(phase.description || "")}</p></div><div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => { startEdit(); setPhaseId(phase.id); }}>Add milestone</Button><Button size="sm" variant="outline" disabled={records.phases.indexOf(phase) === 0} onClick={() => { const i = records.phases.indexOf(phase); void reorder("phases", phase, records.phases[i - 1], Number(phase.sortOrder || i), Number(records.phases[i - 1].sortOrder || i - 1)); }}>↑</Button><Button size="sm" variant="outline" disabled={records.phases.indexOf(phase) === records.phases.length - 1} onClick={() => { const i = records.phases.indexOf(phase); void reorder("phases", phase, records.phases[i + 1], Number(phase.sortOrder || i), Number(records.phases[i + 1].sortOrder || i + 1)); }}>↓</Button><Button size="sm" variant="outline" onClick={() => { setValues(phase); setEditing(phase.id); }}>Edit</Button>{canDelete ? <Button size="sm" variant="destructive" onClick={() => void remove("phases", phase.id)}>Delete</Button> : null}</div></div><div className="mt-3 space-y-2">{(phase.milestones || []).map((m: Row) => <div key={m.id} className="flex justify-between rounded border p-2 text-sm"><span>{String(m.title || "")} {m.date ? `· ${String(m.date).slice(0, 10)}` : ""}</span><div><Button size="sm" variant="ghost" onClick={() => startEdit(m)}>Edit</Button>{canDelete ? <Button size="sm" variant="ghost" onClick={() => void remove("milestones", m.id)}>Delete</Button> : null}</div></div>)}</div></article>)}</section><div className="lg:col-span-2 rounded-xl border bg-white p-4"><h3 className="mb-3 font-semibold">Milestone for {phaseId ? (records.phases || []).find((p) => p.id === phaseId)?.name : "a phase"}</h3><div className="grid gap-3 sm:grid-cols-2"><Label>Phase<select className="mt-1 h-10 w-full rounded-md border px-3" value={phaseId} onChange={(e) => setPhaseId(e.target.value)}><option value="">Choose phase</option>{(records.phases || []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Label><Label>Milestone title<Input value={String(values.title || "")} onChange={(e) => setValues({ ...values, title: e.target.value })} /></Label><Label>Date<Input type="date" value={values.date ? String(values.date).slice(0, 10) : ""} onChange={(e) => setValues({ ...values, date: e.target.value })} /></Label><Label>Description<Textarea value={String(values.description || "")} onChange={(e) => setValues({ ...values, description: e.target.value })} /></Label></div><Label className="flex items-center gap-2"><input type="checkbox" checked={values.published !== false} onChange={(e) => setValues({ ...values, published: e.target.checked })} /> Published on website</Label><Button className="mt-3 bg-[#8B4513]" disabled={!phaseId || !values.title} onClick={() => void save("milestones")}>{editing ? "Save milestone" : "Add milestone"}</Button></div></div></div> : null}
     {tab === "Journey" ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4"><div><h3 className="font-semibold">Show journey on page</h3><p className="text-sm text-muted-foreground">When off or when no stages exist, the journey section is hidden.</p></div><Label className="flex items-center gap-2 whitespace-nowrap"><input type="checkbox" checked={showJourney} onChange={(e) => { setShowJourney(e.target.checked); void saveProgram({ showJourney: e.target.checked }); }} /> Enabled</Label></div> : null}
     {config ? <div className="grid gap-6 xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">
-      <Editor title={`${editing ? "Edit" : "Add"} ${tab === "Alumni" ? "alumnus/alumna" : tab.toLowerCase()}`} fields={config.fields} participants={records.participants || []} featured={config.key === "testimonials" || config.key === "gallery"} featuredLabel={config.key === "gallery" ? "Show in featured public gallery (up to 5 photos are displayed)" : undefined} values={values} setValues={setValues} asset={asset} setAsset={(selected) => { setAsset(selected); setAssetTouched(true); }} videoAsset={config.key === "testimonials" ? videoAsset : null} setVideoAsset={config.key === "testimonials" ? (selected) => { setVideoAsset(selected); setVideoTouched(true); } : undefined} onSave={() => save(config.key)} />
+      <Editor title={`${editing ? "Edit" : "Add"} ${tab === "Alumni" ? "alumnus/alumna" : tab.toLowerCase()}`} fields={config.fields} participants={records.participants || []} featured={config.key === "testimonials" || config.key === "gallery"} featuredLabel={config.key === "gallery" ? "Show in featured public gallery (up to 5 photos are displayed)" : undefined} values={values} setValues={setValues} asset={asset} setAsset={(selected) => { setAsset(selected); setAssetTouched(true); }} videoAsset={config.key === "testimonials" ? videoAsset : null} setVideoAsset={config.key === "testimonials" ? (selected) => { setVideoAsset(selected); setVideoTouched(true); } : undefined} onSave={() => save(config.key)} portrait={config.key === "participants"} sharedPhotoNames={config.key === "participants" ? formSharedPhotoNames(records.participants || [], asset?.id || "", editing, String(values.name || "")) : []} />
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">{tab === "Participants" ? "Ongoing participants" : tab === "Alumni" ? "Graduated alumni" : `${programTitle} ${tab.toLowerCase()}`}</h2><div className="flex items-center gap-3"><span className="text-xs text-muted-foreground">{items.length} records</span>{config.key === "testimonials" ? <Button asChild size="sm" variant="outline"><Link href={`/programs/${programSlug}/stories`} target="_blank">View published stories</Link></Button> : null}</div></div>
         {config.key === "gallery" ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950">All uploaded photos stay managed here. Only published photos marked as featured appear on the website, up to 5 at a time.</p> : null}
@@ -186,6 +220,7 @@ export function ProgramContentManager({ programId, programSlug, programTitle, in
             <h3 className="font-semibold text-stone-900">{String(row.storyTitle || row.title || row.name || row.caption || row.content || "Untitled record")}</h3>
             <p className="mt-1 line-clamp-2 text-sm text-stone-600">{String(row.excerpt || row.description || row.biography || row.role || row.organization || "")}</p>
             {config.key === "participants" ? <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-stone-600"><GraduationCap className="size-3.5" />{row.status === "ALUMNI" ? "Graduated alum" : "Ongoing participant"}{row.projectName ? ` · ${String(row.projectName)}` : ""}</p> : null}
+            {config.key === "participants" ? <SharedPhotoWarning names={sharedPhotoNames(records.participants || [], participantPhotoId(row))} /> : null}
             {config.key === "participants" && row.status === "ALUMNI" ? <p className="mt-1 text-xs text-muted-foreground">{row.testimonials?.length || 0} linked {row.testimonials?.length === 1 ? "story" : "stories"}{(row.testimonials?.length || 0) > 0 ? ` · ${(row.testimonials || []).filter((story) => story.published).length} published` : ""}</p> : null}
             <p className="mt-2 text-xs text-muted-foreground">Order {Number(row.sortOrder || 0)} · {row.published ? "Published" : "Draft"}{row.featured ? ` · ${config.key === "gallery" ? "Featured in public gallery" : "Featured on homepage"}` : ""}</p>
           </div><div className="flex flex-wrap gap-1.5">
@@ -206,7 +241,7 @@ export function ProgramContentManager({ programId, programSlug, programTitle, in
   </div>;
 }
 
-function Editor({ title, fields, values, setValues, onSave, asset, setAsset, participants, featured, featuredLabel, videoAsset, setVideoAsset }: {
+function Editor({ title, fields, values, setValues, onSave, asset, setAsset, participants, featured, featuredLabel, videoAsset, setVideoAsset, portrait = false, sharedPhotoNames = [] }: {
   title: string;
   fields: { name: string; label: string; type?: string }[];
   values: FormValues;
@@ -219,6 +254,8 @@ function Editor({ title, fields, values, setValues, onSave, asset, setAsset, par
   featuredLabel?: string;
   videoAsset?: AssetRecord | null;
   setVideoAsset?: (asset: AssetRecord | null) => void;
+  portrait?: boolean;
+  sharedPhotoNames?: string[];
 }) {
   return (
     <section className="space-y-4 rounded-xl border bg-white p-5">
@@ -242,7 +279,7 @@ function Editor({ title, fields, values, setValues, onSave, asset, setAsset, par
           )}
         </Label>
       ))}
-      {setAsset ? <div className="space-y-2"><Label>Related image</Label>{asset ? <div className="flex items-center gap-2"><Image src={asset.url} alt={asset.alt || "Selected image"} width={64} height={48} className="h-12 w-16 rounded object-cover" /><span className="text-sm">{asset.title || asset.alt}</span><Button size="sm" variant="ghost" onClick={() => setAsset(null)}>Remove</Button></div> : null}<AssetSelector kind="IMAGE" onSelect={setAsset} /></div> : null}
+      {setAsset ? <div className="space-y-2"><Label>Related image</Label>{asset ? <div className="flex items-center gap-2">{portrait ? <Image src={cloudinaryCardUrl(asset.url, 160)} alt={String(values.name || "Participant")} width={128} height={160} className="aspect-[4/5] w-16 rounded object-cover object-top" /> : <Image src={asset.url} alt={asset.alt || asset.title || "Selected image"} width={64} height={48} className="h-12 w-16 rounded object-cover" />}<span className="text-sm">{asset.title || asset.alt}</span><Button size="sm" variant="ghost" onClick={() => setAsset(null)}>Remove</Button></div> : null}{portrait ? <SharedPhotoWarning names={sharedPhotoNames} /> : null}<AssetSelector kind="IMAGE" onSelect={setAsset} /></div> : null}
       {setVideoAsset ? <div className="space-y-2"><Label>Story video (optional)</Label>{videoAsset ? <div className="flex items-center gap-3"><video src={videoAsset.url} className="h-16 w-28 rounded object-cover" controls preload="metadata" /><span className="text-sm">{videoAsset.title || videoAsset.originalFilename}</span><Button size="sm" variant="ghost" onClick={() => setVideoAsset(null)}>Remove</Button></div> : null}<AssetSelector kind="VIDEO" onSelect={setVideoAsset} /></div> : null}
       <Label className="flex items-center gap-2"><input type="checkbox" checked={values.published !== false} onChange={(e) => setValues({ ...values, published: e.target.checked })} /> Published on website</Label>
       {featured ? <Label className="flex items-center gap-2"><input type="checkbox" checked={Boolean(values.featured)} onChange={(e) => setValues({ ...values, featured: e.target.checked })} /> {featuredLabel || "Feature on homepage (only two are shown)"}</Label> : null}

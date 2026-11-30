@@ -63,3 +63,4 @@ export async function deleteFromCloudinary(
 }
 
 export { cloudinary };
+export { cloudinaryCardUrl } from "@/lib/cloudinary-card";

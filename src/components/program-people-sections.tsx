@@ -1,6 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import { UserRound } from "lucide-react";
+import { PortraitFrame } from "@/components/portrait-frame";
 
 type Person = {
   id: string;
@@ -29,33 +28,13 @@ function PersonCards({ people, programSlug, alumni }: { people: Person[]; progra
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {people.map((person) => {
           const isDemo = person.name.toLowerCase().includes("demo") || person.biography.toLowerCase().includes("demo content");
-          const initials = person.name
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((word) => word[0])
-            .join("")
-            .toUpperCase();
           return (
             <article key={person.id} className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
-              <div className="relative aspect-square bg-[#f6efe8]">
-                {person.photoAsset?.url ? (
-                  <Image
-                    src={person.photoAsset.url}
-                    alt={person.photoAsset.alt || person.name}
-                    fill
-                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover object-center"
-                    style={{ objectPosition: "center 20%" }}
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center bg-[#f6efe8] text-[#8B4513]">
-                    <span className="grid size-20 place-items-center rounded-full bg-white text-xl font-semibold shadow-sm">
-                      {initials || <UserRound className="size-8" />}
-                    </span>
-                  </div>
-                )}
-              </div>
+              <PortraitFrame
+                url={person.photoAsset?.url}
+                name={person.name}
+                sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
+              />
               <div className="p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-semibold text-stone-900">{person.name}</h3>
