@@ -14,11 +14,15 @@ const RECOMMENDED = [
 
 let checked = false;
 
+export function missingRequiredEnv(): string[] {
+  return REQUIRED.filter((name) => !process.env[name]);
+}
+
 export function checkEnv() {
   if (checked) return;
   checked = true;
-  const missing = REQUIRED.filter((k) => !process.env[k]);
-  const missingRec = RECOMMENDED.filter((k) => !process.env[k]);
+  const missing = missingRequiredEnv();
+  const missingRec = RECOMMENDED.filter((name) => !process.env[name]);
   if (missing.length) {
     console.error("[env] Missing required variables: %s", missing.join(", "));
   }

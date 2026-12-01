@@ -1,10 +1,13 @@
 import Tokens from "csrf";
 import { NextRequest } from "next/server";
+import { missingRequiredEnv } from "@/lib/env-check";
 
 function getCsrfSecret(): string {
   const secret = process.env.CSRF_SECRET;
   if (!secret) {
-    throw new Error("CSRF_SECRET must be set in environment variables");
+    const missing = missingRequiredEnv();
+    console.error("[env] Missing required variables: %s", (missing.length ? missing : ["CSRF_SECRET"]).join(", "));
+    throw new Error("Server configuration error");
   }
   return secret;
 }

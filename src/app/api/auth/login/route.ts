@@ -4,7 +4,17 @@ import { verifyPassword } from "@/lib/auth/password";
 import { rateLimitLogin } from "@/lib/auth/rate-limit";
 import { createChallenge } from "@/lib/auth/challenges";
 import { issueSessionResponse } from "@/lib/auth/issue";
+import { missingRequiredEnv } from "@/lib/env-check";
 import { z } from "zod";
+
+function configurationError() {
+  const missing = missingRequiredEnv();
+  console.error("[login] Missing required variables: %s", missing.join(", "));
+  return NextResponse.json(
+    { error: "Server configuration error. Contact the administrator." },
+    { status: 500 }
+  );
+}
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -12,6 +22,7 @@ const loginSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  if (missingRequiredEnv().length) return configurationError();
   try {
     const limited = await rateLimitLogin(request);
     if (!limited.success) return limited.response;
@@ -49,8 +60,9 @@ export async function POST(request: NextRequest) {
 
     return issueSessionResponse(request, user);
   } catch (error) {
+    if (missingRequiredEnv().length) return configurationError();
     const err = error as Error;
-    console.error("[login] name=%s message=%s", err.name || "UnknownError", err.message || String(error));
+    console.error("[login] name=%s", err.name || "UnknownError");
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

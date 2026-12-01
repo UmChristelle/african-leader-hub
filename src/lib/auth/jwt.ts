@@ -1,10 +1,13 @@
 import { SignJWT, jwtVerify, type JWTPayload as JoseJWTPayload } from "jose";
+import { missingRequiredEnv } from "@/lib/env-check";
 import type { UserRole } from "@/lib/rbac";
 
 function getSecret(name: "JWT_SECRET" | "JWT_REFRESH_SECRET"): Uint8Array {
   const value = process.env[name];
   if (!value) {
-    throw new Error(`${name} must be set in environment variables`);
+    const missing = missingRequiredEnv();
+    console.error("[env] Missing required variables: %s", (missing.length ? missing : [name]).join(", "));
+    throw new Error("Server configuration error");
   }
   return new TextEncoder().encode(value);
 }
