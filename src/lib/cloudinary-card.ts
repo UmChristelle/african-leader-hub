@@ -5,8 +5,7 @@ function isCloudinaryTransform(segment: string): boolean {
   return segment.includes(",") || /^(c|g|w|h|ar|f|q|e|fl|dpr|b|bo|co|l|o|r|t|a|d|x|y|z)_/.test(segment);
 }
 
-/** Delivery URL for a stored Cloudinary image. Non-Cloudinary URLs are returned unchanged. */
-export function cloudinaryCardUrl(storedUrl: string, width = PORTRAIT_WIDTH): string {
+function withCloudinaryTransform(storedUrl: string, transform: string): string {
   const trimmed = storedUrl.trim();
   if (!trimmed) return storedUrl;
   let parsed: URL;
@@ -27,7 +26,16 @@ export function cloudinaryCardUrl(storedUrl: string, width = PORTRAIT_WIDTH): st
     tail.push(segment);
   }
   if (!tail.length) return storedUrl;
-  const transform = `c_fill,g_face,ar_4:5,w_${width},f_auto,q_auto`;
   parsed.pathname = `/${[...parts.slice(0, uploadAt + 1), transform, ...tail].join("/")}`;
   return parsed.toString();
+}
+
+/** Full photo for the sharp layer. No crop, so heads stay in the frame. */
+export function cloudinaryFullUrl(storedUrl: string, width = PORTRAIT_WIDTH): string {
+  return withCloudinaryTransform(storedUrl, `c_limit,w_${width},f_auto,q_auto`);
+}
+
+/** Face-centered crop used only behind the sharp photo. Non-Cloudinary URLs are unchanged. */
+export function cloudinaryCardUrl(storedUrl: string, width = PORTRAIT_WIDTH): string {
+  return withCloudinaryTransform(storedUrl, `c_fill,g_face,ar_4:5,w_${width},f_auto,q_auto`);
 }

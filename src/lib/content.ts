@@ -14,8 +14,8 @@ const programInclude = {
   activities: { where: { published: true }, include: { imageAsset: true }, orderBy: { sortOrder: "asc" as const } },
   timelinePhases: { where: { published: true }, include: { milestones: { where: { published: true }, orderBy: { sortOrder: "asc" as const } } }, orderBy: { sortOrder: "asc" as const } },
   journeyStages: { where: { published: true }, orderBy: { sortOrder: "asc" as const } },
-  testimonials: { where: { published: true }, include: { photoAsset: true, mediaAsset: true, participant: { select: { id: true, name: true, projectName: true, published: true, photoAsset: true } } }, orderBy: { sortOrder: "asc" as const } },
-  participants: { where: { published: true }, select: { id: true, name: true, projectName: true, biography: true, location: true, status: true, photoAsset: true, published: true, programId: true, sortOrder: true, createdAt: true, updatedAt: true, photoAssetId: true, testimonials: { where: { published: true, slug: { not: null } }, select: { id: true, slug: true, storyTitle: true, excerpt: true }, orderBy: { sortOrder: "asc" as const } } }, orderBy: { sortOrder: "asc" as const } },
+  testimonials: { where: { published: true }, include: { photoAsset: true, mediaAsset: true, participant: { select: { id: true, name: true, projectName: true, sector: true, published: true, photoAsset: true } } }, orderBy: { sortOrder: "asc" as const } },
+  participants: { where: { published: true }, select: { id: true, name: true, projectName: true, sector: true, biography: true, location: true, status: true, photoAsset: true, published: true, programId: true, sortOrder: true, createdAt: true, updatedAt: true, photoAssetId: true, testimonials: { where: { published: true, slug: { not: null } }, select: { id: true, slug: true, storyTitle: true, excerpt: true }, orderBy: { sortOrder: "asc" as const } } }, orderBy: { sortOrder: "asc" as const } },
 };
 
 export const getWebsiteSettings = cache(async () => {
@@ -113,7 +113,7 @@ export const getProgramBySlug = cache(async (slug: string) => {
 const participantStoryInclude = {
   photoAsset: true,
   mediaAsset: true,
-  participant: { select: { id: true, name: true, projectName: true, published: true, photoAsset: true } },
+  participant: { select: { id: true, name: true, projectName: true, sector: true, published: true, photoAsset: true } },
 } as const;
 
 export const getPublishedProgramStories = cache(async (programSlug: string) => prisma.programTestimonial.findMany({

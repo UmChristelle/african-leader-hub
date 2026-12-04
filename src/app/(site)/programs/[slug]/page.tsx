@@ -81,7 +81,9 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
   const partners = program.partners.filter((partner) => partner.published);
   const phases = program.timelinePhases;
   const journeyStages = program.journeyStages;
-  const testimonials = program.testimonials.filter((item) => item.featured && Boolean(item.slug) && (!item.participantId || item.participant?.published)).slice(0, 2);
+  const readyStories = program.testimonials.filter((item) => Boolean(item.slug) && (!item.participantId || item.participant?.published));
+  const featuredStories = readyStories.filter((item) => item.featured);
+  const testimonials = [...featuredStories, ...readyStories.filter((item) => !item.featured)].slice(0, 3);
   const participants = program.participants;
   const gallery = program.galleryImages
     .filter((image) => image.published && image.featured)
@@ -189,7 +191,7 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
             {partners.length > 0 ? (
               <div id="partners" className="scroll-mt-24 rounded-r-2xl border-l-4 border-[#8B4513] bg-[#faf4ec] p-5 sm:p-6">
                 <h2 className="text-lg font-bold text-[#8B4513]">Partners</h2>
-                <ul className="mt-4 flex flex-col gap-3">
+                <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {partners.map((partner) => {
                     const logo = partner.logoAsset?.url ? (
                       <Image
@@ -197,26 +199,29 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                         alt={partner.logoAsset.alt || partner.name}
                         width={180}
                         height={72}
-                        className="h-10 w-auto max-h-10 max-w-[8.5rem] object-contain"
+                        className="max-h-14 w-auto max-w-full object-contain"
                       />
-                    ) : null;
+                    ) : (
+                      <span className="text-sm font-semibold text-stone-800">{partner.name}</span>
+                    );
+                    const box = "flex h-28 w-full flex-col items-center justify-center gap-2 rounded-xl border border-[#8B4513]/15 bg-white px-3 py-3 text-center";
                     return (
-                      <li key={partner.id} className="flex min-w-0 items-center">
+                      <li key={partner.id} className="min-w-0">
                         {partner.website ? (
                           <a
                             href={partner.website}
                             target="_blank"
                             rel="noreferrer"
                             title={partner.name}
-                            className="flex items-center gap-3 text-sm font-medium text-stone-800 transition hover:text-[#8B4513]"
+                            className={`${box} text-sm font-medium text-stone-800 transition hover:text-[#8B4513]`}
                           >
                             {logo}
-                            <span>{partner.name}</span>
+                            {partner.logoAsset?.url ? <span className="line-clamp-2 text-xs">{partner.name}</span> : null}
                           </a>
                         ) : (
-                          <div className="flex items-center gap-3 text-sm font-medium text-stone-800">
+                          <div className={box} title={partner.name}>
                             {logo}
-                            <span>{partner.name}</span>
+                            {partner.logoAsset?.url ? <span className="line-clamp-2 text-xs font-medium text-stone-800">{partner.name}</span> : null}
                           </div>
                         )}
                       </li>
