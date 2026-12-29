@@ -19,95 +19,118 @@ const programInclude = {
 };
 
 export const getWebsiteSettings = cache(async () => {
-  const settings = await prisma.websiteSettings.findUnique({
-    where: { id: "default" },
-    include: { logoAsset: true },
-  });
-  return settings;
+  try {
+    return await prisma.websiteSettings.findUnique({
+      where: { id: "default" },
+      include: { logoAsset: true },
+    });
+  } catch { return null; }
 });
 
 export const getOrganizationIdentity = cache(async () => {
-  return prisma.organizationIdentity.findUnique({
-    where: { id: "default" },
-    include: { heroAsset: true },
-  });
+  try {
+    return await prisma.organizationIdentity.findUnique({
+      where: { id: "default" },
+      include: { heroAsset: true },
+    });
+  } catch { return null; }
 });
 
 export const getPublishedPrograms = cache(async () => {
-  return prisma.program.findMany({
-    where: { status: "PUBLISHED" },
-    include: programInclude,
-    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-  });
+  try {
+    return await prisma.program.findMany({
+      where: { status: "PUBLISHED" },
+      include: programInclude,
+      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+    });
+  } catch { return []; }
 });
 
 export const getPublishedTeam = cache(async () => {
-  return prisma.teamMember.findMany({
-    where: { status: "ACTIVE" },
-    include: { imageAsset: true },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-  });
+  try {
+    return await prisma.teamMember.findMany({
+      where: { status: "ACTIVE" },
+      include: { imageAsset: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    });
+  } catch { return []; }
 });
 
 export const getPublishedPartners = cache(async () => {
-  return prisma.partner.findMany({
-    where: { published: true },
-    include: { logoAsset: true },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-  });
+  try {
+    return await prisma.partner.findMany({
+      where: { published: true },
+      include: { logoAsset: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    });
+  } catch { return []; }
 });
 
 export const getPublishedImpact = cache(async () => {
-  return prisma.impactStat.findMany({
-    where: { published: true },
-    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-  });
+  try {
+    return await prisma.impactStat.findMany({
+      where: { published: true },
+      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+    });
+  } catch { return []; }
 });
 
 export const getPublishedFaqs = cache(async () => {
-  return prisma.faq.findMany({
-    where: { published: true },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-  });
+  try {
+    return await prisma.faq.findMany({
+      where: { published: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    });
+  } catch { return []; }
 });
 
 export const getPublishedLegalPages = cache(async () => {
-  return prisma.legalPage.findMany({
-    where: { published: true },
-    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
-  });
+  try {
+    return await prisma.legalPage.findMany({
+      where: { published: true },
+      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+    });
+  } catch { return []; }
 });
 
 export const getPublishedPosts = cache(async () => {
-  return prisma.post.findMany({
-    where: { status: "PUBLISHED" },
-    include: { featuredImage: true, bannerImage: true },
-    orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
-  });
+  try {
+    return await prisma.post.findMany({
+      where: { status: "PUBLISHED" },
+      include: { featuredImage: true, bannerImage: true },
+      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+    });
+  } catch { return []; }
 });
 
 export const getContentCategories = cache(async (kind?: "NEWS" | "PROGRAM") => {
-  return prisma.contentCategory.findMany({
-    where: kind ? { kind } : undefined,
-    orderBy: [{ kind: "asc" }, { sortOrder: "asc" }, { name: "asc" }],
-  });
+  try {
+    return await prisma.contentCategory.findMany({
+      where: kind ? { kind } : undefined,
+      orderBy: [{ kind: "asc" }, { sortOrder: "asc" }, { name: "asc" }],
+    });
+  } catch { return []; }
 });
 
 export const getPublishedCareers = cache(async () => {
-  return prisma.career.findMany({
-    where: { status: "PUBLISHED" },
-    orderBy: [{ featured: "desc" }, { postedAt: "desc" }],
-  });
+  try {
+    return await prisma.career.findMany({
+      where: { status: "PUBLISHED" },
+      orderBy: [{ featured: "desc" }, { postedAt: "desc" }],
+    });
+  } catch { return []; }
 });
 
 export const getProgramBySlug = cache(async (slug: string) => {
-  return prisma.program.findFirst({
-    where: { slug, status: "PUBLISHED" },
-    include: {
-      ...programInclude,
-      galleryImages: { where: { published: true }, include: { asset: true }, orderBy: { sortOrder: "asc" as const } },
-    },
-  });
+  try {
+    return await prisma.program.findFirst({
+      where: { slug, status: "PUBLISHED" },
+      include: {
+        ...programInclude,
+        galleryImages: { where: { published: true }, include: { asset: true }, orderBy: { sortOrder: "asc" as const } },
+      },
+    });
+  } catch { return null; }
 });
 
 const participantStoryInclude = {
@@ -116,88 +139,118 @@ const participantStoryInclude = {
   participant: { select: { id: true, name: true, projectName: true, sector: true, published: true, photoAsset: true } },
 } as const;
 
-export const getPublishedProgramStories = cache(async (programSlug: string) => prisma.programTestimonial.findMany({
-  where: {
-    program: { slug: programSlug, status: "PUBLISHED", showTestimonials: true },
-    published: true,
-    slug: { not: null },
-    OR: [{ participantId: null }, { participant: { is: { published: true } } }],
-  },
-  include: { ...participantStoryInclude, program: { select: { id: true, slug: true, title: true } } },
-  orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
-}));
+export const getPublishedProgramStories = cache(async (programSlug: string) => {
+  try {
+    return await prisma.programTestimonial.findMany({
+      where: {
+        program: { slug: programSlug, status: "PUBLISHED", showTestimonials: true },
+        published: true,
+        slug: { not: null },
+        OR: [{ participantId: null }, { participant: { is: { published: true } } }],
+      },
+      include: { ...participantStoryInclude, program: { select: { id: true, slug: true, title: true } } },
+      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
+    });
+  } catch { return []; }
+});
 
-export const getPublishedStoryPaths = cache(async () => prisma.programTestimonial.findMany({
-  where: {
-    published: true,
-    slug: { not: null },
-    program: { status: "PUBLISHED", showTestimonials: true },
-    OR: [{ participantId: null }, { participant: { is: { published: true } } }],
-  },
-  select: { slug: true, updatedAt: true, program: { select: { slug: true } } },
-}));
+export const getPublishedStoryPaths = cache(async () => {
+  try {
+    return await prisma.programTestimonial.findMany({
+      where: {
+        published: true,
+        slug: { not: null },
+        program: { status: "PUBLISHED", showTestimonials: true },
+        OR: [{ participantId: null }, { participant: { is: { published: true } } }],
+      },
+      select: { slug: true, updatedAt: true, program: { select: { slug: true } } },
+    });
+  } catch { return []; }
+});
 
-export const getProgramStoryBySlug = cache(async (programSlug: string, storySlug: string) => prisma.programTestimonial.findFirst({
-  where: {
-    slug: storySlug,
-    program: { slug: programSlug, status: "PUBLISHED", showTestimonials: true },
-    published: true,
-    OR: [{ participantId: null }, { participant: { is: { published: true } } }],
-  },
-  include: { ...participantStoryInclude, program: { select: { id: true, slug: true, title: true } } },
-}));
+export const getProgramStoryBySlug = cache(async (programSlug: string, storySlug: string) => {
+  try {
+    return await prisma.programTestimonial.findFirst({
+      where: {
+        slug: storySlug,
+        program: { slug: programSlug, status: "PUBLISHED", showTestimonials: true },
+        published: true,
+        OR: [{ participantId: null }, { participant: { is: { published: true } } }],
+      },
+      include: { ...participantStoryInclude, program: { select: { id: true, slug: true, title: true } } },
+    });
+  } catch { return null; }
+});
 
-export const getFeaturedAhezaStories = cache(async () => prisma.programTestimonial.findMany({
-  where: {
-    program: { slug: "aheza" },
-    published: true,
-    featured: true,
-    slug: { not: null },
-    participant: { isNot: null },
-  },
-  include: participantStoryInclude,
-  orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-  take: 2,
-}));
+export const getFeaturedAhezaStories = cache(async () => {
+  try {
+    return await prisma.programTestimonial.findMany({
+      where: {
+        program: { slug: "aheza" },
+        published: true,
+        featured: true,
+        slug: { not: null },
+        participant: { isNot: null },
+      },
+      include: participantStoryInclude,
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+      take: 2,
+    });
+  } catch { return []; }
+});
 
-export const getPublishedAhezaStories = cache(async () => prisma.programTestimonial.findMany({
-  where: {
-    program: { slug: "aheza" },
-    published: true,
-    slug: { not: null },
-    participant: { isNot: null },
-  },
-  include: participantStoryInclude,
-  orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
-}));
+export const getPublishedAhezaStories = cache(async () => {
+  try {
+    return await prisma.programTestimonial.findMany({
+      where: {
+        program: { slug: "aheza" },
+        published: true,
+        slug: { not: null },
+        participant: { isNot: null },
+      },
+      include: participantStoryInclude,
+      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
+    });
+  } catch { return []; }
+});
 
-export const getAhezaStoryBySlug = cache(async (slug: string) => prisma.programTestimonial.findFirst({
-  where: {
-    slug,
-    program: { slug: "aheza" },
-    published: true,
-    participant: { isNot: null },
-  },
-  include: participantStoryInclude,
-}));
+export const getAhezaStoryBySlug = cache(async (slug: string) => {
+  try {
+    return await prisma.programTestimonial.findFirst({
+      where: {
+        slug,
+        program: { slug: "aheza" },
+        published: true,
+        participant: { isNot: null },
+      },
+      include: participantStoryInclude,
+    });
+  } catch { return null; }
+});
 
 export const getPostBySlug = cache(async (slug: string) => {
-  return prisma.post.findFirst({
-    where: { slug, status: "PUBLISHED" },
-    include: { featuredImage: true, bannerImage: true },
-  });
+  try {
+    return await prisma.post.findFirst({
+      where: { slug, status: "PUBLISHED" },
+      include: { featuredImage: true, bannerImage: true },
+    });
+  } catch { return null; }
 });
 
 export const getCareerBySlug = cache(async (slug: string) => {
-  return prisma.career.findFirst({
-    where: { slug, status: "PUBLISHED" },
-  });
+  try {
+    return await prisma.career.findFirst({
+      where: { slug, status: "PUBLISHED" },
+    });
+  } catch { return null; }
 });
 
 export const getLegalPageBySlug = cache(async (slug: string) => {
-  return prisma.legalPage.findFirst({
-    where: { slug, published: true },
-  });
+  try {
+    return await prisma.legalPage.findFirst({
+      where: { slug, published: true },
+    });
+  } catch { return null; }
 });
 
 export function publicContact(settings: Awaited<ReturnType<typeof getWebsiteSettings>>) {
