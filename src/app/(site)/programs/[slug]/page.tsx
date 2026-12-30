@@ -197,8 +197,8 @@ export default async function ProgramPage({ params }: ProgramPageProps) {
                       <Image
                         src={partner.logoAsset.url}
                         alt={partner.logoAsset.alt || partner.name}
-                        width={180}
-                        height={72}
+                        width={901}
+                        height={135}
                         className="max-h-14 w-auto max-w-full object-contain"
                       />
                     ) : (

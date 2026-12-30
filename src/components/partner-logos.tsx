@@ -24,8 +24,8 @@ export function PartnerLogos({
           <Image
             src={partner.logoAsset.url}
             alt={partner.logoAsset.alt || partner.name}
-            width={180}
-            height={72}
+            width={901}
+            height={135}
             className="h-11 w-auto max-h-11 max-w-[8.5rem] object-contain"
           />
         ) : (

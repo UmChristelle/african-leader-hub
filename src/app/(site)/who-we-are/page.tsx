@@ -97,17 +97,26 @@ export default async function WhoWeAre() {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 xl:grid-cols-8 gap-8">
-            {visiblePartners.map((partner) => (
-              <div key={partner.id} className="group">
+            {visiblePartners.map((partner) => {
+              const logo = (
                 <Image
                   src={partner.logoAsset!.url}
-                  alt={`${partner.name} logo`}
-                  width={80}
-                  height={80}
-                  className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                  alt={partner.logoAsset!.alt || `${partner.name} logo`}
+                  width={901}
+                  height={135}
+                  className="h-12 w-full object-contain transition-transform duration-300 group-hover:scale-105"
                 />
-              </div>
-            ))}
+              );
+              return (
+                <div key={partner.id} className="group">
+                  {partner.website ? (
+                    <a href={partner.website} target="_blank" rel="noreferrer" title={partner.name}>
+                      {logo}
+                    </a>
+                  ) : logo}
+                </div>
+              );
+            })}
           </div>
 
           <div className="text-center mt-16">
